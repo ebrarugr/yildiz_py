@@ -1,21 +1,63 @@
-# Kaplumbağayla Yıldız Çizme — ROS 2 Humble / Kilted
 
-Bu paket Turtlesim üzerinde kaplumbağayı (3.0, 3.0) noktasına götürür,
-yönünü 0 dereceye ayarlar, `/clear` servisi ile ekranı temizler ve
-beş kez ileri hareket ile 144 derece sola dönüş yaparak yıldız çizer.
-Varsayılan kenar uzunluğu 4.0 birimdir.
+# Kaplumbağayla Yıldız Çizme – ROS 2
 
-## Bağımlılıklar
+## Projenin Amacı
 
-- ROS 2 Humble / Kilted
+Bu projede ROS 2 ve Python kullanılarak Turtlesim
+ortamında beş köşeli yıldız çizilmesi amaçlanmıştır.
+
+## Projenin Özellikleri
+
+- Kaplumbağa go_to_goal fonksiyonu ile (3.0, 3.0)
+  noktasına götürülür.
+- Başlangıç yönü 0 dereceye ayarlanır.
+- /clear servisi ile ekran temizlenir.
+- Kaplumbağa 5 kez 4 birim ileri hareket eder
+  ve 144 derece sola döner.
+- Kenar uzunluğu parametre olarak değiştirilebilir.
+- Çizim tamamlandığında kaplumbağa durdurulur.
+
+## Kullanılan Teknolojiler
+
+- Python 3
+- ROS 2
+- Turtlesim
 - rclpy
 - geometry_msgs
-- turtlesim
 - std_srvs
+- turtlesim_msgs (ROS 2 Kilted için)
 
-## Kurulum ve derleme
+Proje ROS 2 Kilted ortamında çalıştırılmıştır.
+Kodda ROS 2 Humble için de Pose mesajı uyumluluğu
+bulunmaktadır.
 
-Paketi `~/yildiz_ws/src/yildiz_py` dizinine yerleştirin.
+## Paket Yapısı
+
+```
+yildiz_py/
+├── resource/
+│   └── yildiz_py
+├── yildiz_py/
+│   ├── __init__.py
+│   └── yildiz.py
+├── .gitignore
+├── package.xml
+├── setup.py
+├── setup.cfg
+├── README.md
+└── yildiz.png
+```
+
+## Kurulum ve Derleme
+
+Paket, çalışma alanının src klasörüne yerleştirilir.
+
+```bash
+mkdir -p ~/yildiz_ws/src
+```
+
+Paket yerleştirildikten sonra aşağıdaki komutlar
+çalıştırılır:
 
 ```bash
 source /opt/ros/kilted/setup.bash
@@ -24,16 +66,19 @@ colcon build --packages-select yildiz_py
 source install/setup.bash
 ```
 
-## Çalıştırma
+ROS 2 Humble kullanılıyorsa komutlarda kilted
+yerine humble yazılmalıdır.
 
-Terminal 1:
+## Projenin Çalıştırılması
+
+### Terminal 1 – Turtlesim
 
 ```bash
 source /opt/ros/kilted/setup.bash
 ros2 run turtlesim turtlesim_node
 ```
 
-Terminal 2:
+### Terminal 2 – Yıldız Çizimi
 
 ```bash
 source /opt/ros/kilted/setup.bash
@@ -41,26 +86,73 @@ source ~/yildiz_ws/install/setup.bash
 ros2 run yildiz_py yildiz
 ```
 
-Kenar parametresi değiştirilerek çalıştırma (örnek: 3.0 birim):
+## Kenar Parametresi
+
+Yıldızın varsayılan kenar uzunluğu 4.0 birimdir.
+
+Kenar uzunluğunu değiştirmek için aşağıdaki
+komut kullanılabilir:
 
 ```bash
 ros2 run yildiz_py yildiz --ros-args -p kenar:=3.0
 ```
 
-Kenar uzunluğu pozitif olmalı ve yıldız Turtlesim ekranına sığmalıdır.
+Kenar uzunluğu pozitif olmalı ve çizilecek yıldız
+Turtlesim ekranına sığmalıdır.
 
-## Kullanılan ROS arayüzleri
+## Kullanılan Topic ve Servisler
 
-| Arayüz | Tür | Görev |
-|---|---|---|
-| `/turtle1/cmd_vel` | geometry_msgs/msg/Twist | Hız komutu yayınlama |
-| `/turtle1/pose` | turtlesim_msgs/msg/Pose (Kilted) | Konum ve yön bilgisini alma |
-| `/clear` | std_srvs/srv/Empty | Çizime başlamadan önce ekranı temizleme |
+| Topic / Servis | Görevi |
+|---|---|
+| /turtle1/cmd_vel | Hız komutlarının gönderilmesi |
+| /turtle1/pose | Konum ve yön bilgilerinin alınması |
+| /clear | Ekranın temizlenmesi |
 
-## Ekran görüntüsü
+## Kullanılan Fonksiyonlar
 
-<!-- Turtlesim üzerinde gerçek çalıştırma sonucunda ekran görüntüsünü
-     paket köküne yildiz.png adıyla ekleyip aşağıdaki satırı açın. -->
-![Turtlesim yıldız çizimi](yildiz.png)
+| Fonksiyon | Görevi |
+|---|---|
+| pose_callback() | Konum bilgilerini alır. |
+| pose_bekle() | Konum bilgisinin gelmesini bekler. |
+| hiz_gonder() | Hareket komutlarını gönderir. |
+| dur() | Kaplumbağayı durdurur. |
+| aci_farki() | Açı farkını hesaplar. |
+| go_to_goal() | Belirtilen koordinata gider. |
+| ileri_git() | Belirtilen mesafe kadar ilerler. |
+| hedefe_don() | Hedef açıya döner. |
+| ekrani_temizle() | /clear servisini çağırır. |
+| yildiz_ciz() | Yıldız çizimini gerçekleştirir. |
 
-Kilted icin turtlesim_msgs gereklidir. Humble kullaniminda source komutlarinda kilted yerine humble yaziniz.
+## Bonus Görev
+
+Kaplumbağa başlangıç noktasına ulaştıktan ve yönü
+ayarlandıktan sonra /clear servisi çağrılır.
+Böylece başlangıç hareketinden kalan çizgiler
+temizlenir ve ekranda yalnızca yıldız görünür.
+
+## Ekran Görüntüsü
+
+![Turtlesim Yıldız Çizimi](yildiz.png)
+
+## Sorun Giderme
+
+Derleme başarılı olmasına rağmen ROS 2 paketi
+bulamazsa geçici çözüm olarak aşağıdaki komut
+kullanılabilir:
+
+```bash
+export AMENT_PREFIX_PATH="$HOME/yildiz_ws/install/yildiz_py:$AMENT_PREFIX_PATH"
+```
+
+Ardından paket tekrar çalıştırılır:
+
+```bash
+ros2 run yildiz_py yildiz
+```
+
+## Öğrenci Bilgileri
+
+- Ad Soyad: Ebrar Uğur
+- Öğrenci Numarası: 241229009
+- Bölüm: Yazılım Mühendisliği
+- Ders: Robotik
